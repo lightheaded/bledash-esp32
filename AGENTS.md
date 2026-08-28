@@ -70,8 +70,8 @@ Plan documents under `plans/` are the source of truth; shipped ones move to `pla
 - `plans/done/2026-07-15-01-ecoflow-gatt-telemetry.md` — authenticated EcoFlow GATT session
   (watts, charge state, time-to-full/empty), opt-in via `ECOFLOW_GATT`.
 - `plans/2026-07-24-01-telemetry-logging-upload.md` — flash logging + WiFi/HTTPS upload,
-  opt-in via `TELEMETRY_UPLOAD`. The Grafana dashboard for the uploaded series lives in the
-  dashboard repository. It is managed outside this repository.
+  opt-in via `TELEMETRY_UPLOAD`. The Grafana dashboard for the uploaded series is
+  managed outside this repository.
 
 On-device fridge power control (v0.3.0) shipped from the README roadmap. Remaining next-up
 work is tracked in the README roadmap until its own plan is written.
