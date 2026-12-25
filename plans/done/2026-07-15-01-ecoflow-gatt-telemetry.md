@@ -94,7 +94,7 @@ changes that:
   drop; we must reconnect-with-backoff when it frees up. Acceptable, but document it.
 - **HA is unaffected:** HA reads the EcoFlow over WiFi→cloud, not BLE. HA's cloud sensors
   remain the **validation oracle** (compare our watts / SoC / time-to-full against
-  `sensor.car_ecoflow_*`).
+  the `sensor.*` entities).
 - **Two concurrent GATT connections on one core:** bledash will now hold BOTH the Alpicool
   (existing) and the EcoFlow. NimBLE on the C3 supports multiple connections
   (`CONFIG_BT_NIMBLE_MAX_CONNECTIONS`, default 3) — confirm/raise in `platformio.ini`. The

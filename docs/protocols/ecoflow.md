@@ -33,8 +33,8 @@ River 2-series units broadcast a BLE advertisement with:
 
 At M2, two units were in range simultaneously:
 
-- River 2 Max: advert byte[19] = `0x64` = 100 → HA `car_ecoflow_battery_level` = 100%.
-- River 2 (techroom): advert byte[19] = `0x62` = 98 → HA `techroom_..._battery_level` = 98%.
+- River 2 Max: advert byte[19] = `0x64` = 100 → HA cloud sensor = 100%.
+- River 2: advert byte[19] = `0x62` = 98 → HA cloud sensor = 98%.
 
 Both match, so **offset 19 is the SoC in whole percent**.
 
@@ -50,7 +50,7 @@ advertisement as stale (`--` on the display) after `kBatteryStaleMs`.
 ### Implementation notes for the firmware
 
 - Match on the **full serial** at offset 3–18, not on company ID or name prefix:
-  there are two River 2-series units in the house and both advertise `0xB5B5`.
+  more than one River 2-series unit can be in range, and all advertise `0xB5B5`.
   The target serial lives in `config.h` as `ECOFLOW_SERIAL`.
 - Passive scanning is enough; no connection is made, so there is no contention
   with the EcoFlow phone app or anything else.

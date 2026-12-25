@@ -9,7 +9,7 @@ Device serials, BLE MACs, internal IP addresses, tokens, and credentials must **
 appear in tracked files (source, plans, README, commit messages). They live only in
 gitignored locations:
 
-- `local/` — notes and secrets (e.g. `local/devices.md`, `local/ha.env`, `local/telemetry-ingest.md`)
+- `local/` — notes and secrets (e.g. `local/devices.md`, `local/ha.env`, `local/telemetry-ingest.md`, `local/notes.md`)
 - `include/config.h` — build-time device identifiers **and** the telemetry secrets when
   `TELEMETRY_UPLOAD=1`: WiFi SSID/password and the ingest endpoint URL + basic-auth
   credentials. All private; `config.h` is gitignored. Never put the ingest hostname or WiFi
@@ -26,8 +26,8 @@ connected. Before flashing or running firmware that connects to the fridge, and 
 BLE scan meant to see the fridge, you MUST release the connection slot — otherwise connect
 attempts fail confusingly:
 
-1. **Disable the Home Assistant integration** (it holds a persistent connection and retries
-   forever) by running from the dev machine:
+1. **If a Home Assistant integration holds the fridge, disable it** (it holds a persistent
+   connection and retries forever) by running from the dev machine:
    ```bash
    scripts/ha-alpicool.py disable
    ```
@@ -35,8 +35,8 @@ attempts fail confusingly:
    ```bash
    scripts/ha-alpicool.py enable
    ```
-   Leaving it disabled silently breaks the user's home dashboard. Treat re-enabling as part
-   of finishing the task, not an optional follow-up.
+   Leaving it disabled silently breaks the integration. Treat re-enabling as part of
+   finishing the task, not an optional follow-up.
 
 2. **Remind the user to force-quit the vendor phone apps** (an agent can't do this):
    - **Alpicool app** — force-kill it (swipe away, not just background). Most common thief of
@@ -47,21 +47,14 @@ attempts fail confusingly:
      Force-kill the app if the GATT session won't authenticate or the unit stops advertising.
 
 The helper talks to HA over its WebSocket API and needs `local/ha.env` (`HA_HOST`,
-`HA_TOKEN`). It runs from the dev machine, not over SSH: disabling a config entry is a
-WebSocket-only operation and the HA OS SSH shell has no suitable client. HA is also
-reachable at `ssh root@<ha-host>` (host in `local/devices.md`) for read-only inspection.
+`HA_TOKEN`). It runs from the dev machine: disabling a config entry is a WebSocket-only
+operation.
 
-## Two EcoFlows — don't confuse them
+## Match the EcoFlow by serial
 
-There are two EcoFlow units in the house, both on WiFi and visible in HA, both advertising
-over BLE (so a scan at home sees both):
-
-- **River 2 Max** (serial prefix `R611`) — **the MVP target.** Portable; used in the car.
-- **River 2** (serial prefix `R601`) — stationary, in the techroom. **Not the target.**
-
-Always match the EcoFlow by the River 2 Max's specific serial (from `config.h`), never by
-device-type or "any EcoFlow", or the firmware can latch onto the techroom unit. Exact
-serials are in `local/devices.md`.
+More than one EcoFlow unit can be in BLE range. The target is the **River 2 Max** (serial
+prefix `R611`). Always match by the specific serial from `config.h`, never by device type or
+"any EcoFlow". The serial is in a gitignored file under `local/`.
 
 ## Source of truth
 

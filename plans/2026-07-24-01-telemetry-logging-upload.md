@@ -63,19 +63,13 @@ Fields (all optional per line — emit what's valid that minute):
 | `eco_soc_pct` | GATT SoC when authenticated, else passive advert % |
 | `eco_in_w`, `eco_out_w`, `eco_remain_min` | EcoFlow GATT session only |
 
-## Server side (reference deployment — already live)
+## Server side
 
-A stock **vmagent** behind an authenticated public HTTPS ingress, remote-writing
-into an existing Prometheus that has
-`storage.tsdb.out_of_order_time_window: 14d` set (that window is what makes
-backlogged uploads land at their true timestamps; Prometheus ≥2.39). Verified
-end-to-end: a sample POSTed with a 2-hour-old timestamp appears in Prometheus
-at the correct historical time; unauthenticated requests get 401. Grafana
-queries `bledash_*` metrics directly.
-
-Zero custom server code. Hostnames, IPs, and credentials are deliberately not
-in this repo — deployment details live in the (private) infra repo and
-`local/telemetry-ingest.md`.
+The sink is managed outside this repository. Any sink works if it accepts late
+timestamped samples, because the backlog arrives hours after the samples were taken.
+For example, Prometheus (2.39 or later) needs `storage.tsdb.out_of_order_time_window`
+set to cover the log ring (14 d). Put the sink behind HTTPS with authentication.
+Hostnames, IPs, and credentials are never in this repo.
 
 ## Opt-in, like ECOFLOW_GATT
 
@@ -215,21 +209,15 @@ unencrypted by default; anyone who steals the device can dump it). The design
 keeps the blast radius of that leak small rather than trying to make the secret
 unextractable:
 
-- **The credential can only write metrics.** It cannot read existing data,
-  reach other services, or touch the cluster. On the sink side a valid
-  credential is additionally constrained by a relabel allowlist to the
-  `bledash_*` metric names and the `{device}` label — verified live: a rogue
-  metric name is dropped and unexpected labels are stripped. So a leaked
-  credential can't even pollute arbitrary series or balloon cardinality.
-- **Transport:** HTTPS only (HTTP 301-redirects), TLS 1.1 refused, LE cert.
-- **Edge protections:** basicAuth on every path (vmagent's own admin/debug
-  endpoints included) plus a rate-limit that caps a flood — verified: a burst
-  returns 429s.
+- **Make the credential write-only.** It must not read data or reach other
+  services. Restrict the sink to the `bledash_*` metric names and the `{device}`
+  label, so that a leaked credential cannot pollute other series.
+- **Transport:** HTTPS only.
+- **Edge protection:** authentication on every path, plus a rate limit.
 - **Device-loss runbook:** if the ESP32 is lost or stolen, rotate immediately —
   the leaked WiFi hotspot password and ingest credential are both in its flash:
   1. Change the phone hotspot password.
-  2. Regenerate the ingest htpasswd (`openssl passwd -apr1`), re-encrypt the
-     sink's secret, redeploy.
+  2. Rotate the ingest credential on the sink.
   3. Reflash the recovered/replacement device with the new `config.h`.
   Until step 2, the old credential can still write `bledash_*` samples (bounded,
   low-value) — not urgent, but do it.
